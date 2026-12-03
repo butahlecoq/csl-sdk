@@ -1,7 +1,9 @@
 #include <csl/geometry/legacy_kalev_hull.hpp>
 
-#include <map>
+#include <cstdint>
+#include <cstring>
 #include <memory>
+#include <unordered_map>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -10,6 +12,21 @@
 
 namespace csl::geometry {
 namespace {
+
+struct VectorHash {
+    std::size_t operator()(const Vector &point) const noexcept {
+        std::size_t hash = 1469598103934665603ULL;
+        for (double value : point) {
+            if (value == 0.0)
+                value = 0.0;
+            std::uint64_t bits{};
+            std::memcpy(&bits, &value, sizeof(bits));
+            hash ^=
+                static_cast<std::size_t>(bits) + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
+        }
+        return hash;
+    }
+};
 
 struct LegacyMethod {
     std::string_view id;
@@ -43,7 +60,7 @@ class LegacyHullWorkspace final : public HullReducerWorkspace {
         // unique indices back to the caller's original point identities.
         std::vector<Vector> points;
         std::vector<std::size_t> original_ids;
-        std::map<Vector, std::size_t> first_seen;
+        std::unordered_map<Vector, std::size_t, VectorHash> first_seen;
         points.reserve(cloud.points.size());
         original_ids.reserve(cloud.points.size());
         for (std::size_t index = 0; index < cloud.points.size(); ++index) {
