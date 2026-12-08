@@ -209,13 +209,11 @@ bool orbit_midpoint_survives_certified_projection(
             }
         }
     }
-    const auto stagewise_outcome =
-        feedback_geometry(resolved, {"orbit-suffix-18-stagewise"}, universal,
-                          FeedbackFamily::polytope, {{0, 0}}, dependencies,
-                          FeedbackPolytopeHistory::certified_stagewise, {});
+    const auto stagewise_outcome = feedback_geometry(
+        resolved, {"orbit-suffix-18-stagewise"}, universal, FeedbackFamily::polytope, {{0, 0}},
+        dependencies, FeedbackPolytopeHistory::certified_stagewise, {});
     const auto *stagewise = std::get_if<FeedbackGeometry>(&stagewise_outcome);
-    if (!stagewise ||
-        stagewise->route != FeedbackGeometryRoute::certified_stagewise_affine_box ||
+    if (!stagewise || stagewise->route != FeedbackGeometryRoute::certified_stagewise_affine_box ||
         stagewise->stages.size() != midpoint.size())
         return false;
     for (std::size_t k = 0; k < midpoint.size(); ++k) {
@@ -234,12 +232,12 @@ bool certified_stagewise_accepts_scaled_box_controls(
     const csl::reachability::FeedbackGeometryDependencies &dependencies) {
     using namespace csl;
     using namespace csl::reachability;
-    const auto model = std::make_shared<const SystemModel>(SystemModel{
-        {{2, 2, 0},
-         TimeDomain::discrete,
-         std::vector<LinearStage>{
-             {{2, 2, {1, 0, 0, 1}}, {2, 2, {1, 0, 0, 1}}, {2, 0, {}}, {0, 0}}}},
-        {}});
+    const auto model = std::make_shared<const SystemModel>(
+        SystemModel{{{2, 2, 0},
+                     TimeDomain::discrete,
+                     std::vector<LinearStage>{
+                         {{2, 2, {1, 0, 0, 1}}, {2, 2, {1, 0, 0, 1}}, {2, 0, {}}, {0, 0}}}},
+                    {}});
     const auto universal = take(sets::make_universal({{"scaled-state"}, 2, {}})).as_handle();
     const auto control = scaled_box("scaled-control", {-0.2, -0.1}, {0.3, 0.2}, {2.0, 3.5});
     const Problem source{{"scaled-box"},
@@ -252,14 +250,13 @@ bool certified_stagewise_accepts_scaled_box_controls(
                          {},
                          InformationPattern::nominal_open_loop,
                          QuadraticTerminal{{2, 2, {2, 0, 0, 2}}, {0, 0}, 0}};
-    const auto resolved = take(problem::resolve(
-        source, {problem::UncertaintyStructure::stage_product_uncoupled, {}, {}}));
-    const auto outcome = feedback_geometry(resolved, {"scaled-box"}, universal,
-                                           FeedbackFamily::polytope, {}, dependencies,
-                                           FeedbackPolytopeHistory::certified_stagewise, {});
+    const auto resolved = take(
+        problem::resolve(source, {problem::UncertaintyStructure::stage_product_uncoupled, {}, {}}));
+    const auto outcome =
+        feedback_geometry(resolved, {"scaled-box"}, universal, FeedbackFamily::polytope, {},
+                          dependencies, FeedbackPolytopeHistory::certified_stagewise, {});
     const auto *geometry = std::get_if<FeedbackGeometry>(&outcome);
-    if (!geometry ||
-        geometry->route != FeedbackGeometryRoute::certified_stagewise_affine_box ||
+    if (!geometry || geometry->route != FeedbackGeometryRoute::certified_stagewise_affine_box ||
         geometry->stages.size() != 2)
         return false;
     for (const auto *set : {&geometry->stages[0].forward, &geometry->stages[0].backward,
@@ -640,10 +637,8 @@ int main() {
         const auto &stagewise_terminal = stagewise_geometry->stages[1];
         if (!stagewise_terminal.forward || !stagewise_terminal.intersection ||
             !axis_membership_contains(stagewise_terminal.forward->membership, {0.45, 0.45}) ||
-            axis_membership_contains(stagewise_terminal.intersection->membership,
-                                     {0.45, 0.45}) ||
-            !axis_membership_contains(stagewise_terminal.intersection->membership,
-                                      {0.3, 0.45}))
+            axis_membership_contains(stagewise_terminal.intersection->membership, {0.45, 0.45}) ||
+            !axis_membership_contains(stagewise_terminal.intersection->membership, {0.3, 0.45}))
             return 39;
         const auto says_exact_projection = [](const reachability::FeedbackSet &set) {
             return std::any_of(set.construction.begin(), set.construction.end(),
@@ -684,8 +679,7 @@ int main() {
             strict_resolved, {"strict-fallback"}, universal_state,
             reachability::FeedbackFamily::polytope, {{0, 1e9}}, certified_deps,
             reachability::FeedbackPolytopeHistory::certified_stagewise, {});
-        const auto *strict_geometry =
-            std::get_if<reachability::FeedbackGeometry>(&strict_fallback);
+        const auto *strict_geometry = std::get_if<reachability::FeedbackGeometry>(&strict_fallback);
         if (!strict_geometry ||
             strict_geometry->route !=
                 reachability::FeedbackGeometryRoute::certified_stagewise_projection)

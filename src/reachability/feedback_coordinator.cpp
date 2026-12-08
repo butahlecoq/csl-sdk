@@ -634,10 +634,10 @@ std::vector<enclosure::Interval> exact_successor_box(const model::DynamicsStage 
 
 // Propagate one exact affine carrier and round its rational bounds outward
 // into the binary64 carrier used by the provider-facing pipeline.
-std::vector<enclosure::Interval> exact_carrier_successor(
-    const model::DynamicsStage &dynamics, std::span<const double> state_lo,
-    std::span<const double> state_hi, std::span<const double> control_lo,
-    std::span<const double> control_hi, Vector &next_lo, Vector &next_hi) {
+std::vector<enclosure::Interval>
+exact_carrier_successor(const model::DynamicsStage &dynamics, std::span<const double> state_lo,
+                        std::span<const double> state_hi, std::span<const double> control_lo,
+                        std::span<const double> control_hi, Vector &next_lo, Vector &next_hi) {
     enclosure::Budget budget;
     std::vector<enclosure::Interval> state_box, control_box;
     for (std::size_t i = 0; i < state_lo.size(); ++i)
@@ -663,8 +663,7 @@ std::optional<enclosure::Rational> exact_quotient(const enclosure::Rational &val
         return std::nullopt;
     const auto exponent =
         static_cast<std::int64_t>(value.binary_exponent) - divisor.binary_exponent;
-    if (exponent < std::numeric_limits<int>::min() ||
-        exponent > std::numeric_limits<int>::max())
+    if (exponent < std::numeric_limits<int>::min() || exponent > std::numeric_limits<int>::max())
         return std::nullopt;
     enclosure::Rational result;
     if (!exact_h::exact_detail::multiply(value.numerator, divisor.denominator,
@@ -683,7 +682,7 @@ std::optional<enclosure::Rational> exact_quotient(const enclosure::Rational &val
 // only needs this box to bound an outer support computation, so a superset is
 // harmless; every derived bound is still computed in exact rational arithmetic.
 std::optional<std::vector<enclosure::Interval>> exact_axis_aligned_box(const SetHandle &input,
-                                                                      enclosure::Budget &budget) {
+                                                                       enclosure::Budget &budget) {
     const auto data = import(input);
     const auto representation = data.representation();
     const auto *h = std::get_if<sets::HRepresentation>(&representation);
@@ -786,13 +785,11 @@ double exact_prefix_support(std::span<const model::DynamicsStage> dynamics,
     return bracket.upper;
 }
 
-bool try_affine_box_history_geometry(FeedbackGeometry &output, Runner &run,
-                                     const model::LinearSystem &system,
-                                     const std::vector<SetHandle> &states,
-                                     const std::vector<SetHandle> &controls, const SetHandle &terminal,
-                                     const Vector &initial, const std::vector<std::string> &labels,
-                                     const std::vector<StrictCoordinateLowerBound> &strict,
-                                     StageIndex &active) {
+bool try_affine_box_history_geometry(
+    FeedbackGeometry &output, Runner &run, const model::LinearSystem &system,
+    const std::vector<SetHandle> &states, const std::vector<SetHandle> &controls,
+    const SetHandle &terminal, const Vector &initial, const std::vector<std::string> &labels,
+    const std::vector<StrictCoordinateLowerBound> &strict, StageIndex &active) {
     const auto unrestricted = [](const SetHandle &set) {
         const auto data = import(set);
         const auto representation = data.representation();
@@ -879,12 +876,14 @@ bool try_affine_box_history_geometry(FeedbackGeometry &output, Runner &run,
         };
         assign("affine-box-forward", "Outer H template of the affine forward marginal.",
                stage.forward_h, stage.forward);
-        assign("affine-box-backward",
-               "Outer H template of the affine backward marginal; every forward history has an admissible continuation to the universal terminal.",
-               stage.backward_h, stage.backward);
-        assign("affine-box-intersection",
-               "Outer H template of the forward-relevant intersection, which is the affine forward marginal when the closed state and terminal sets are universal.",
-               stage.intersection_h, stage.intersection);
+        assign(
+            "affine-box-backward",
+            "Outer H template of the affine backward marginal; every forward history has an admissible continuation to the universal terminal.",
+            stage.backward_h, stage.backward);
+        assign(
+            "affine-box-intersection",
+            "Outer H template of the forward-relevant intersection, which is the affine forward marginal when the closed state and terminal sets are universal.",
+            stage.intersection_h, stage.intersection);
         stage.forward_embedding_h = stage.forward_h->output;
         stage.backward_embedding_h = stage.backward_h->output;
     }
